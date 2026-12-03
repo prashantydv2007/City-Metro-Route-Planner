@@ -124,7 +124,6 @@ A complete, multi-platform **Delhi Metro & NCR Route Planning System** built in 
 
 ```text
 City_Metro_Route_Planner/
-├── index.html                  # Root entry point (redirects to webapp/index.html for GitHub Pages)
 ├── README.md                   # Complete project documentation & screenshots
 ├── .gitignore                  # Ignores compiled binaries, local IDE configs, and non-code files
 ├── graph.h                     # C data structures (Graph, Station, Node, Queue, Stack, RouteDetail)
@@ -157,11 +156,11 @@ City_Metro_Route_Planner/
 ## Getting Started
 
 ### 1. Run the Web App (Local or GitHub Pages)
-* **Local Browser:** Open `index.html` (or `webapp/index.html`) directly in any modern browser, or double-click `run_webapp.bat` on Windows.
+* **Local Browser:** Open `webapp/index.html` directly in any modern browser, or double-click `run_webapp.bat` on Windows.
 * **Host Live via GitHub Pages:**
   1. Open **Settings → Pages** in this GitHub repository.
   2. Set **Source** to **Deploy from a branch**, select branch **`main`** and folder **`/ (root)`**, and click **Save**.
-  3. GitHub Pages automatically serves root `index.html` and launches the live Web App.
+  3. Open `https://<your-username>.github.io/<repo-name>/webapp/` to use the live Web App.
 
 ### 2. Compile & Run the C Applications (GCC / MinGW-w64)
 
