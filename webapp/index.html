@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MetroGraph — Delhi Metro &amp; NCR Complete Route Planner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <rect width="32" height="32" rx="8" fill="#111827"/>
+            <line x1="8" y1="22" x2="16" y2="10" stroke="#A78BFA" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="16" y1="10" x2="24" y2="21" stroke="#60A5FA" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="8" cy="22" r="2.7" fill="#F87171"/>
+            <circle cx="16" cy="10" r="2.9" fill="#FBBF24"/>
+            <circle cx="24" cy="21" r="2.7" fill="#34D399"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">MetroGraph</div>
+          <div class="brand-sub">Delhi NCR Engine</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Primary Navigation">
+        <button class="nav-item active" data-page="route" id="navRoute">
+          <span class="nav-dot"></span>
+          <span>Route Finder</span>
+        </button>
+        <button class="nav-item" data-page="lines" id="navLines">
+          <span class="nav-dot dot-violet"></span>
+          <span>Metro Lines</span>
+        </button>
+        <button class="nav-item" data-page="map" id="navMap">
+          <span class="nav-dot"></span>
+          <span>HD Metro Map</span>
+        </button>
+        <button class="nav-item" data-page="graph" id="navGraph">
+          <span class="nav-dot"></span>
+          <span>Graph Edges</span>
+        </button>
+      </nav>
+
+      <div class="graph-stat-box">
+        <div class="stat-kicker">NETWORK GRAPH</div>
+        <div class="stat-primary">Stations (V): <strong id="statV">262</strong></div>
+        <div class="stat-secondary">Tracks (E): <span id="statE">279</span></div>
+        <div class="stat-meta">Lines: 11 &middot; BFS O(V+E)</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- PAGE 1: ROUTE FINDER -->
+      <section class="page active" id="page-route">
+        <div class="search-card">
+          <div class="search-grid">
+            <!-- Origin Searchable Select -->
+            <div class="field-group">
+              <label class="field-label" for="originInput">ORIGIN STATION (262 TOTAL, A–Z)</label>
+              <div class="combo-wrap" id="originWrap">
+                <input
+                  type="text"
+                  id="originInput"
+                  class="combo-input"
+                  placeholder="Type or select origin station..."
+                  autocomplete="off"
+                />
+                <button type="button" class="combo-caret" data-for="origin" aria-label="Toggle origin dropdown">&#9662;</button>
+                <div class="combo-menu" id="originMenu" role="listbox"></div>
+              </div>
+            </div>
+
+            <!-- Swap Button -->
+            <div class="swap-col">
+              <button type="button" class="icon-btn" id="btnSwap" title="Swap origin and destination" aria-label="Swap stations">&#8644;</button>
+            </div>
+
+            <!-- Destination Searchable Select -->
+            <div class="field-group">
+              <label class="field-label" for="destInput">DESTINATION STATION (TYPE TO FILTER)</label>
+              <div class="combo-wrap" id="destWrap">
+                <input
+                  type="text"
+                  id="destInput"
+                  class="combo-input"
+                  placeholder="Type or select destination station..."
+                  autocomplete="off"
+                />
+                <button type="button" class="combo-caret" data-for="dest" aria-label="Toggle destination dropdown">&#9662;</button>
+                <div class="combo-menu" id="destMenu" role="listbox"></div>
+              </div>
+            </div>
+
+            <!-- Optimization Mode -->
+            <div class="field-group mode-group">
+              <span class="field-label">OPTIMIZATION MODE</span>
+              <div class="segmented" role="group" aria-label="Optimization Mode">
+                <button type="button" class="seg-btn active" id="modeBfs">Fewest Stops</button>
+                <button type="button" class="seg-btn" id="modeInt">Min Transfers</button>
+              </div>
+            </div>
+
+            <!-- Explicit Find Route CTA -->
+            <div class="action-col">
+              <button type="button" class="btn-primary" id="btnFindRoute">Find Route</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Metrics Strip -->
+        <div class="metrics-card" id="metricsCard">
+          <div class="metric-cell">
+            <div class="metric-label">SHORTEST ROUTE</div>
+            <div class="metric-value" id="mStops">--</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">DISTANCE</div>
+            <div class="metric-value" id="mDist">--</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">TICKET FARE</div>
+            <div class="metric-value" id="mFare">--</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">EST. TIME &amp; TRANSFERS</div>
+            <div class="metric-value" id="mTime">--</div>
+          </div>
+        </div>
+
+        <!-- DSA Runtime Telemetry Bar (shown after search) -->
+        <div class="telemetry-bar hidden" id="telemetryBar">
+          <span class="telemetry-badge" id="telAlgo">BFS · O(V + E)</span>
+          <span id="telDetails"></span>
+        </div>
+
+        <!-- Step-by-Step Journey Timeline Card -->
+        <div class="content-card timeline-card">
+          <div class="card-header">
+            <h2 class="card-title">Journey Timeline &amp; Platform Guidance</h2>
+            <span class="card-subtitle" id="timelineSub">Select Origin &amp; Destination, then click Find Route</span>
+          </div>
+          <div class="timeline-body" id="timelineBody">
+            <div class="empty-state">
+              <div class="empty-title">Ready to Plan Your Delhi Metro Journey</div>
+              <p class="empty-desc">
+                Choose any two of the 262 Delhi Metro &amp; NCR stations above and click
+                <strong>Find Route</strong> to compute stops, distance, DMRC fare, interchange hubs,
+                train signboard headings, and track fork warnings.
+              </p>
+              <div class="quick-examples">
+                <span class="quick-label">Try sample routes:</span>
+                <button type="button" class="quick-chip" data-from="Kashmere Gate" data-to="Noida City Centre">Kashmere Gate &rarr; Noida City Centre</button>
+                <button type="button" class="quick-chip" data-from="Kashmere Gate" data-to="Neelam Chowk Ajronda">Kashmere Gate &rarr; Neelam Chowk Ajronda</button>
+                <button type="button" class="quick-chip" data-from="Rajiv Chowk" data-to="Botanical Garden">Rajiv Chowk &rarr; Botanical Garden</button>
+                <button type="button" class="quick-chip" data-from="HUDA City Centre" data-to="Cyber City">HUDA City Centre &rarr; Cyber City</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: METRO LINES -->
+      <section class="page" id="page-lines">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">All Delhi Metro Lines &amp; Stations (11 Lines, 262 Stations)</h1>
+            <p class="page-hint">Click any line card to view all stops, or set any station directly as Origin / Destination</p>
+          </div>
+        </div>
+        <div class="pill-bar" id="linePills"></div>
+        <div class="lines-container" id="linesContainer"></div>
+      </section>
+
+      <!-- PAGE 3: HD METRO MAP -->
+      <section class="page" id="page-map">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Delhi Metro Network Map (HD Vector)</h1>
+            <p class="page-hint">True zero-blur SVG map &middot; Scroll wheel or double-click to zoom up to 1200% &middot; Drag to pan</p>
+          </div>
+        </div>
+        <div class="map-toolbar">
+          <div class="map-toolbar-left">
+            <button type="button" class="tool-btn" id="btnZoomIn">Zoom +</button>
+            <button type="button" class="tool-btn" id="btnZoomOut">Zoom &minus;</button>
+            <button type="button" class="tool-btn" id="btnZoomReset">Reset View</button>
+            <span class="zoom-readout" id="zoomReadout">100%</span>
+          </div>
+          <button type="button" class="tool-btn" id="btnMapFull">Full Screen</button>
+        </div>
+        <div class="map-viewport" id="mapViewport">
+          <div class="map-stage" id="mapStage">
+            <img src="delhi_metro_map.svg" alt="Delhi Metro Network HD Vector Map" id="mapImage" draggable="false" />
+          </div>
+          <div class="map-badge" id="mapBadge">100% | Scroll to Zoom (Zero-Blur Vector) | Drag to Pan</div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: GRAPH EDGES (ADJACENCY LIST INSPECTOR) -->
+      <section class="page" id="page-graph">
+        <div class="page-head graph-head-row">
+          <div>
+            <h1 class="page-title">Network Graph — Adjacency List Inspector (262 Vertices, 279 Edges)</h1>
+            <p class="page-hint">Live view of struct Station[i].head &rarr; struct Node* adjacency list edges stored in memory</p>
+          </div>
+          <input type="text" id="graphSearch" class="graph-search" placeholder="Filter stations by name..." />
+        </div>
+        <div class="pill-bar" id="graphPills"></div>
+        <div class="content-card graph-card">
+          <div class="graph-table-head">
+            <span id="graphShownCount">STATION VERTEX (262 SHOWN)</span>
+            <span>ADJACENT EDGES (LINE COLOR &middot; NEIGHBOR &middot; DISTANCE KM &middot; TIME MIN)</span>
+          </div>
+          <div class="graph-list" id="graphList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="metro_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

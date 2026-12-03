@@ -1,0 +1,25 @@
+# Compiled binaries and build artifacts
+*.exe
+*.out
+*.app
+*.o
+*.obj
+*.bin
+build/
+
+# IDE and local editor config
+.vscode/
+.idea/
+
+# Runtime and temporary output directories
+output/
+
+# Non-code presentation and document files
+*.pptx
+*.docx
+*.pdf
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
