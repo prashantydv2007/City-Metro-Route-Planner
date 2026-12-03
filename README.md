@@ -2,6 +2,8 @@
 
 A complete, multi-platform **Delhi Metro & NCR Route Planning System** built in **C11** and **HTML5 / CSS3 / Vanilla JavaScript**, modeling **262 stations**, **279 bidirectional track connections**, and **11 metro lines** as an adjacency list graph with **Breadth-First Search (BFS)** and **State-Space Dijkstra** pathfinding.
 
+> **Live Web App:** **[Launch MetroGraph Web App](https://prashantydv2007.github.io/City-Metro-Route-Planner/webapp/index.html)** (`https://prashantydv2007.github.io/City-Metro-Route-Planner/webapp/index.html`)
+
 ---
 
 ## Project Screenshots
@@ -155,12 +157,9 @@ City_Metro_Route_Planner/
 
 ## Getting Started
 
-### 1. Run the Web App (Local or GitHub Pages)
+### 1. Run the Web App (Live Online or Local)
+* **Live Online (GitHub Pages):** Open **[https://prashantydv2007.github.io/City-Metro-Route-Planner/webapp/index.html](https://prashantydv2007.github.io/City-Metro-Route-Planner/webapp/index.html)** directly in any desktop or mobile browser.
 * **Local Browser:** Open `webapp/index.html` directly in any modern browser, or double-click `run_webapp.bat` on Windows.
-* **Host Live via GitHub Pages:**
-  1. Open **Settings → Pages** in this GitHub repository.
-  2. Set **Source** to **Deploy from a branch**, select branch **`main`** and folder **`/ (root)`**, and click **Save**.
-  3. Open `https://<your-username>.github.io/<repo-name>/webapp/` to use the live Web App.
 
 ### 2. Compile & Run the C Applications (GCC / MinGW-w64)
 
